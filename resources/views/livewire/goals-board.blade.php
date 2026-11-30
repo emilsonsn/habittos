@@ -4,7 +4,7 @@
     @endif
     <div class="page-heading">
         <div><span class="eyebrow">DO PLANO À PRÁTICA</span>
-            <h1>{{ \App\Enums\GoalSection::from($period)->label() }}<span class="heading-dot">.</span></h1>
+            <h1><span class="goal-page-symbol" aria-hidden="true">◎</span> {{ $period === 'annual' ? 'Metas '.$timeLabel : \App\Enums\GoalSection::from($period)->label() }}<span class="heading-dot">.</span></h1>
             <p>O que você quer realizar? Organize seus planos no seu ritmo.</p>
         </div>
         @can('goals.manage', $workspace)
@@ -24,35 +24,43 @@
     </div>
     @php
         $activeFilterCount = collect([$search, $priorityFilter, $categoryFilter, $dateFrom, $dateTo])->filter(fn ($value) => trim($value) !== '')->count();
+        $statusViews = ['pending' => ['Pendentes', ['not_started', 'in_progress']], 'completed' => ['Concluídas', ['completed']], 'not_done' => ['Não realizadas', ['not_done']], 'all' => ['Todas as metas', \App\Enums\GoalStatus::values()]];
     @endphp
     <section class="panel goals-workspace" id="goals-results" aria-label="Metas do período" x-data="{ filtersOpen: false }">
         <div class="goals-toolbar">
-            <div class="goal-display-toggle" role="group" aria-label="Visualização das metas">
-                @foreach (\App\Enums\GoalDisplay::options() as $value => $label)
-                    <button type="button" wire:click="selectDisplay('{{ $value }}')" aria-pressed="{{ $display === $value ? 'true' : 'false' }}">{{ $label }}</button>
+            <div class="goal-view-tabs" role="group" aria-label="Filtrar metas por status">
+                @foreach ($statusViews as $view => [$label, $statuses])
+                    <button type="button" wire:click="selectStatusView('{{ $view }}')" aria-pressed="{{ count(array_diff($statuses, $statusFilter)) === 0 && count(array_diff($statusFilter, $statuses)) === 0 ? 'true' : 'false' }}"><span aria-hidden="true">{{ $view === 'all' ? '☆' : '▤' }}</span>{{ $label }}</button>
                 @endforeach
             </div>
-            <div class="goal-filter-actions">
-                <span class="muted" role="status">{{ $total }} {{ $total === 1 ? 'meta encontrada' : 'metas encontradas' }}</span>
-                <button type="button" class="button secondary goal-filters-toggle" @click="filtersOpen = !filtersOpen"
-                    :aria-expanded="filtersOpen" aria-expanded="false" aria-controls="goal-filters-panel">
-                    <span x-text="filtersOpen ? 'Ocultar filtros' : 'Mostrar filtros'">Mostrar filtros</span>
-                    @if ($activeFilterCount)<span class="count">{{ $activeFilterCount }} {{ $activeFilterCount === 1 ? 'ativo' : 'ativos' }}</span>@endif
-                </button>
+            <div class="goal-toolbar-controls">
+                <div class="goal-display-toggle" role="group" aria-label="Visualização das metas">
+                    @foreach (\App\Enums\GoalDisplay::options() as $value => $label)
+                        <button type="button" wire:click="selectDisplay('{{ $value }}')" aria-pressed="{{ $display === $value ? 'true' : 'false' }}">{{ $label }}</button>
+                    @endforeach
+                </div>
+                <div class="goal-filter-actions">
+                    <span class="muted" role="status">{{ $total }} {{ $total === 1 ? 'meta encontrada' : 'metas encontradas' }}</span>
+                    <button type="button" class="button secondary goal-filters-toggle" @click="filtersOpen = !filtersOpen"
+                        :aria-expanded="filtersOpen" aria-expanded="false" aria-controls="goal-filters-panel">
+                        <span x-text="filtersOpen ? 'Ocultar filtros' : 'Mostrar filtros'">Mostrar filtros</span>
+                        @if ($activeFilterCount)<span class="count">{{ $activeFilterCount }} {{ $activeFilterCount === 1 ? 'ativo' : 'ativos' }}</span>@endif
+                    </button>
+                </div>
             </div>
         </div>
-        <fieldset class="goal-status-filters">
-            <legend>Status</legend>
-            <div class="goal-status-options">
-                @foreach (\App\Enums\GoalStatus::options() as $value => $label)
-                    <label wire:key="goal-status-filter-{{ $value }}">
-                        <input type="checkbox" wire:model.live="statusFilter" value="{{ $value }}">
-                        <span style="color: {{ \App\Enums\GoalStatus::from($value)->color() }}">{{ $label }}</span>
-                    </label>
-                @endforeach
-            </div>
-        </fieldset>
         <div id="goal-filters-panel" x-cloak x-show="filtersOpen">
+            <fieldset class="goal-status-filters">
+                <legend>Status</legend>
+                <div class="goal-status-options">
+                    @foreach (\App\Enums\GoalStatus::options() as $value => $label)
+                        <label wire:key="goal-status-filter-{{ $value }}">
+                            <input type="checkbox" wire:model.live="statusFilter" value="{{ $value }}">
+                            <span style="color: {{ \App\Enums\GoalStatus::from($value)->color() }}">{{ $label }}</span>
+                        </label>
+                    @endforeach
+                </div>
+            </fieldset>
             @include('goals.filters')
         </div>
         @if ($errors->has('dateFrom') || $errors->has('dateTo'))
@@ -73,9 +81,13 @@
         @endif
     </section>
     @if ($formOpen)
-        <dialog class="app-dialog goal-dialog" wire:ignore.self wire:key="goal-dialog-{{ $formVersion }}"
+        <dialog class="app-dialog {{ $editingId ? 'goal-detail-drawer' : 'goal-dialog' }}" wire:ignore.self wire:key="goal-dialog-{{ $formVersion }}"
             aria-labelledby="goal-dialog-title" x-data x-init="$nextTick(() => $el.showModal())" @cancel.prevent="$wire.closeForm()">
-            @include('goals.form')
+            @if ($editingId)
+                @include('goals.details')
+            @else
+                @include('goals.form')
+            @endif
         </dialog>
     @endif
 </div>

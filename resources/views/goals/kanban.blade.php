@@ -37,6 +37,7 @@
                         </div>
                         <h3>{{ $goal->title }}</h3>
                         @include('goals.progress')
+                        @if ($goal->comments_count)<span class="goal-card-comments">{{ $goal->comments_count }} {{ $goal->comments_count === 1 ? 'comentário' : 'comentários' }}</span>@endif
                     </article>
                 @empty
                     <p class="muted goal-column-empty">Nenhuma meta neste status.</p>

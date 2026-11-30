@@ -7,6 +7,7 @@ use App\Enums\GoalPeriod;
 use App\Enums\GoalPriority;
 use App\Enums\GoalStatus;
 use App\Models\Goal;
+use App\Models\GoalComment;
 use App\Models\Workspace;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -103,6 +104,26 @@ class ManageGoals
             $data['progress_percent'] = 100;
         }
         $workspace->goals()->findOrFail($id)->update($data);
+    }
+
+    public function addComment(Workspace $workspace, int $goalId, string $body): GoalComment
+    {
+        $this->authorize($workspace);
+        $goal = $workspace->goals()->findOrFail($goalId);
+        $data = validator(['commentBody' => trim($body)], [
+            'commentBody' => ['required', 'string', 'max:5000'],
+        ], attributes: ['commentBody' => 'comentário'])->validate();
+        $comment = $goal->comments()->make(['body' => $data['commentBody']]);
+        $comment->author()->associate(auth()->user());
+        $comment->save();
+
+        return $comment;
+    }
+
+    public function deleteComment(Workspace $workspace, int $goalId, int $commentId): void
+    {
+        $this->authorize($workspace);
+        $workspace->goals()->findOrFail($goalId)->comments()->findOrFail($commentId)->delete();
     }
 
     public function delete(Workspace $workspace, int $id): void

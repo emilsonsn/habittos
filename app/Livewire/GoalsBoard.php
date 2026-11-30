@@ -81,6 +81,8 @@ class GoalsBoard extends Component
 
     public string $message = '';
 
+    public string $commentBody = '';
+
     public function mount(int $workspaceId, string $period = GoalPeriod::Annual->value): void
     {
         $this->workspaceId = $workspaceId;
@@ -112,7 +114,7 @@ class GoalsBoard extends Component
 
     public function updated(string $property): void
     {
-        if (! str_starts_with($property, 'form.')) {
+        if (! str_starts_with($property, 'form.') && $property !== 'commentBody') {
             $this->resetPage();
         }
     }
@@ -121,6 +123,18 @@ class GoalsBoard extends Component
     {
         $this->reset('search', 'statusFilter', 'priorityFilter', 'categoryFilter', 'dateFrom', 'dateTo');
         $this->resetValidation();
+        $this->resetPage();
+    }
+
+    public function selectStatusView(string $view): void
+    {
+        $this->statusFilter = match ($view) {
+            'pending' => [GoalStatus::NotStarted->value, GoalStatus::InProgress->value],
+            'completed' => [GoalStatus::Completed->value],
+            'not_done' => [GoalStatus::NotDone->value],
+            'all' => GoalStatus::values(),
+            default => abort(422),
+        };
         $this->resetPage();
     }
 
@@ -209,6 +223,8 @@ class GoalsBoard extends Component
 
     private function showForm(): void
     {
+        $this->reset('commentBody');
+        $this->resetPage('commentsPage');
         $this->formSuccess = null;
         $this->resetValidation();
         $this->formVersion++;
@@ -217,8 +233,24 @@ class GoalsBoard extends Component
 
     public function closeForm(): void
     {
-        $this->reset('formOpen', 'editingId', 'form', 'formSuccess');
+        $this->reset('formOpen', 'editingId', 'form', 'formSuccess', 'commentBody');
         $this->resetValidation();
+    }
+
+    public function addComment(): void
+    {
+        abort_unless($this->formOpen && $this->editingId !== null, 422);
+        app(ManageGoals::class)->addComment($this->workspace(), $this->editingId, $this->commentBody);
+        $this->reset('commentBody');
+        $this->resetValidation('commentBody');
+        $this->resetPage('commentsPage');
+    }
+
+    public function deleteComment(int $id): void
+    {
+        abort_unless($this->formOpen && $this->editingId !== null, 422);
+        app(ManageGoals::class)->deleteComment($this->workspace(), $this->editingId, $id);
+        $this->resetPage('commentsPage');
     }
 
     public function saveGoal(): void
@@ -309,7 +341,7 @@ class GoalsBoard extends Component
             'display' => ['required', Rule::enum(GoalDisplay::class)],
             'yearFilter' => ['required', 'integer', 'between:2000,2100'],
         ])->validate();
-        $query = $workspace->goals()->getQuery()->with('parent')->where('period', $this->period)->where('year', $this->yearFilter);
+        $query = $workspace->goals()->getQuery()->with('parent')->withCount('comments')->where('period', $this->period)->where('year', $this->yearFilter);
         $dateValidation = validator($this->only(['dateFrom', 'dateTo']), [
             'dateFrom' => ['nullable', 'date_format:Y-m-d'],
             'dateTo' => ['nullable', 'date_format:Y-m-d', ...($this->dateFrom !== '' ? ['after_or_equal:dateFrom'] : [])],
@@ -363,11 +395,15 @@ class GoalsBoard extends Component
         $goals = $this->display === GoalDisplay::Table->value ? $query->paginate(15) : $query->get();
         $categoryOptions = collect(GoalCategory::values())->sort()->values();
         $parentOptions = collect();
+        $selectedGoal = $this->formOpen && $this->editingId !== null
+            ? $workspace->goals()->withCount('comments')->findOrFail($this->editingId)
+            : null;
+        $comments = $selectedGoal?->comments()->with('author')->latest('id')->paginate(10, pageName: 'commentsPage');
         if ($this->formOpen && $this->period !== GoalPeriod::Annual->value) {
             $periods = $this->period === GoalPeriod::Weekly->value ? [GoalPeriod::Annual->value, GoalPeriod::Monthly->value] : [GoalPeriod::Annual->value];
             $parentOptions = $workspace->goals()->whereIn('period', $periods)->orderByDesc('year')->orderBy('title')->get();
         }
 
-        return view('livewire.goals-board', compact('workspace', 'goals', 'total', 'categoryOptions', 'parentOptions', 'periodDate', 'timeLabel'));
+        return view('livewire.goals-board', compact('workspace', 'goals', 'total', 'categoryOptions', 'parentOptions', 'periodDate', 'timeLabel', 'selectedGoal', 'comments'));
     }
 }

@@ -27,6 +27,11 @@ class Goal extends Model
         return $this->hasMany(self::class, 'parent_id');
     }
 
+    public function comments(): HasMany
+    {
+        return $this->hasMany(GoalComment::class);
+    }
+
     public function periodLabel(): string
     {
         return match ($this->period) {

@@ -10,9 +10,16 @@
         </tr></thead>
         <tbody>
             @foreach ($goals as $goal)
-                <tr wire:key="goal-row-{{ $goal->id }}">
+                <tr wire:key="goal-row-{{ $goal->id }}" @class(['is-selected' => $editingId === $goal->id])>
                     <td class="goal-title-cell">
-                        <button type="button" class="text-button goal-title-button" wire:click="openDetails({{ $goal->id }})">{{ $goal->title }}</button>
+                        <div class="goal-title-line">
+                            <span class="goal-row-symbol" aria-hidden="true">⚑</span>
+                            <button type="button" class="text-button goal-title-button" wire:click="openDetails({{ $goal->id }})">{{ $goal->title }}</button>
+                            @if ($goal->comments_count)
+                                <button type="button" class="goal-comment-count" wire:click="openDetails({{ $goal->id }})" aria-label="{{ $goal->comments_count }} comentários em {{ $goal->title }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M7 9h10M7 13h7"/></svg>{{ $goal->comments_count }}</button>
+                            @endif
+                            <button type="button" class="goal-row-open" wire:click="openDetails({{ $goal->id }})" aria-label="Abrir detalhes de {{ $goal->title }}">↗ Abrir</button>
+                        </div>
                         @if ($goal->parent)<small>↳ {{ $goal->parent->title }}</small>@endif
                     </td>
                     <td>
@@ -84,6 +91,9 @@
         </tbody>
     </table>
 </div>
+@can('goals.manage', $workspace)
+    <button type="button" class="goal-table-add" wire:click="openCreate">+ Adicionar meta</button>
+@endcan
 @if ($goals->hasPages())
     <nav class="goals-pagination" aria-label="Paginação das metas">
         <button type="button" class="button secondary" wire:click="previousPage" @disabled($goals->onFirstPage())>Anterior</button>
