@@ -142,6 +142,8 @@ globalThis.HabittosStudyCanvas = {
             width: 900,
             height: 600,
             gesture: null,
+            tabPressed: false,
+            pointerInside: false,
             busy: false,
             notice: "",
             error: false,
@@ -294,16 +296,40 @@ globalThis.HabittosStudyCanvas = {
             },
             wheel(event) {
                 if (event.ctrlKey || event.metaKey) {
+                    if (!event.deltaY) return;
                     const rect = this.$refs.viewport.getBoundingClientRect();
                     this.zoom(
-                        event.deltaY < 0 ? 1.12 : 1 / 1.12,
+                        event.deltaY < 0 ? 1.15 : 1 / 1.15,
                         event.clientX - rect.left,
                         event.clientY - rect.top,
                     );
-                } else {
-                    this.panX -= event.deltaX;
-                    this.panY -= event.deltaY;
+                    return;
                 }
+                const unit =
+                    event.deltaMode === 1
+                        ? 16
+                        : event.deltaMode === 2
+                          ? this.height || 600
+                          : 1;
+                const dx = event.deltaX || 0;
+                const dy = event.deltaY || 0;
+                const horizontal = this.tabPressed;
+                this.panX -=
+                    geometry.clamp(
+                        (dx + (horizontal ? dy : 0)) * unit,
+                        -120,
+                        120,
+                    ) * 0.25;
+                if (!horizontal)
+                    this.panY -= geometry.clamp(dy * unit, -120, 120) * 0.25;
+            },
+            startHorizontalScroll(event) {
+                this.tabPressed = true;
+                if (
+                    this.pointerInside ||
+                    this.$refs.viewport.contains(event.target)
+                )
+                    event.preventDefault();
             },
             startPan(event) {
                 if (event.button !== 0 && event.button !== 1) return;

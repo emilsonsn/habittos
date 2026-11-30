@@ -99,6 +99,35 @@ class StudyModuleTest extends TestCase
             ->set('display', 'canvas')->assertSee('study-canvas-viewport', false);
     }
 
+    public function test_canvas_initialization_remains_stable_when_steps_and_topics_change(): void
+    {
+        $workspace = $this->workspace();
+        $roadmap = $this->roadmap($workspace);
+        $topic = $this->topic($workspace, $roadmap);
+        $board = $this->board($workspace, 'roadmaps')->set('roadmapId', $roadmap->id);
+        $initialization = function () use ($board): string {
+            preg_match('/x-data="(HabittosStudyCanvas\.create[^\"]*)"/', $board->html(), $matches);
+
+            return $matches[1];
+        };
+        $initial = $initialization();
+        $this->assertStringContainsString('$wire.canvasState', $initial);
+
+        $board->call('openForm', 'topic', $topic->id)->set('form.title', 'Tópico atualizado')->call('save')
+            ->assertHasNoErrors()->assertSee('Tópico atualizado');
+        $this->assertSame($initial, $initialization());
+        $board->call('openForm', 'step', $topic->study_step_id)->set('form.title', 'Etapa atualizada')->call('save')
+            ->assertHasNoErrors()->assertSee('Etapa atualizada');
+        $this->assertSame($initial, $initialization());
+        $board->call('openForm', 'step', null, $roadmap->id)->set('form.title', 'Nova etapa')->call('save')
+            ->assertHasNoErrors()->assertSee('Nova etapa');
+        $this->assertSame($initial, $initialization());
+        $board->call('setTopicStatus', $topic->id, 'completed')->assertHasNoErrors();
+        $this->assertSame($initial, $initialization());
+        $board->call('deleteRecord', 'topic', $topic->id)->assertHasNoErrors()->assertDontSee('Tópico atualizado');
+        $this->assertSame($initial, $initialization());
+    }
+
     public function test_ordering_and_cross_step_moves_preserve_the_drop_position_and_reject_other_roadmaps(): void
     {
         $workspace = $this->workspace();

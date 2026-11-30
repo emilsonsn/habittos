@@ -84,6 +84,91 @@ test("zoom keeps the point under the cursor fixed and respects zoom limits", () 
     assert.equal(model.scale, 0.2);
 });
 
+test("Ctrl wheel zoom keeps the point under the cursor fixed", () => {
+    const model = board();
+    model.$refs.viewport.getBoundingClientRect = () => ({ left: 20, top: 30 });
+    model.panX = 200;
+    model.panY = 300;
+    model.scale = 1;
+    const event = {
+        deltaX: 80,
+        deltaY: -100,
+        clientX: 220,
+        clientY: 330,
+        ctrlKey: true,
+    };
+    model.wheel(event);
+    assert.equal(model.scale, 1.15);
+    assert.equal(model.panX, 200);
+    assert.equal(model.panY, 300);
+    model.wheel({ ...event, deltaY: 100, ctrlKey: true });
+    assert.ok(Math.abs(model.scale - 1) < 0.000001);
+    model.wheel({ ...event, deltaY: 0 });
+    assert.equal(model.panX, 200);
+    assert.equal(model.panY, 300);
+});
+
+test("wheel pans slowly in both directions with bounded deltas", () => {
+    const model = board();
+    model.panX = 0;
+    model.panY = 0;
+    model.scale = 0.7;
+    model.wheel({ deltaX: 100, deltaY: 100 });
+    assert.equal(model.panX, -25);
+    assert.equal(model.panY, -25);
+    model.wheel({ deltaX: -100, deltaY: -100 });
+    assert.equal(model.panX, 0);
+    assert.equal(model.panY, 0);
+    model.wheel({ deltaX: 10000, deltaY: -10000 });
+    assert.equal(model.panX, -30);
+    assert.equal(model.panY, 30);
+    assert.equal(model.scale, 0.7);
+});
+
+test("Tab redirects vertical wheel to horizontal panning", () => {
+    const model = board();
+    model.panX = 0;
+    model.panY = 50;
+    model.pointerInside = true;
+    model.$refs.viewport.contains = () => false;
+    let prevented = false;
+    model.startHorizontalScroll({
+        target: { closest: () => ({ tagName: "INPUT" }) },
+        preventDefault() {
+            prevented = true;
+        },
+    });
+    assert.equal(prevented, true);
+    model.wheel({ deltaX: 0, deltaY: 100 });
+    assert.equal(model.panX, -25);
+    assert.equal(model.panY, 50);
+    model.wheel({ deltaX: 0, deltaY: -100 });
+    assert.equal(model.panX, 0);
+    assert.equal(model.panY, 50);
+    model.tabPressed = false;
+    model.pointerInside = false;
+    model.startHorizontalScroll({ target: { closest: () => null } });
+    assert.equal(model.tabPressed, true);
+    model.pointerInside = true;
+    model.wheel({ deltaX: 0, deltaY: 100 });
+    assert.equal(model.panX, -25);
+    assert.equal(model.panY, 50);
+});
+
+test("Tab keeps focus inside the map even when hover detection is unavailable", () => {
+    const model = board();
+    model.$refs.viewport.contains = () => true;
+    let prevented = false;
+    model.startHorizontalScroll({
+        target: {},
+        preventDefault() {
+            prevented = true;
+        },
+    });
+    assert.equal(model.tabPressed, true);
+    assert.equal(prevented, true);
+});
+
 test("fit includes negative coordinates and connectors follow moving stages", () => {
     const nodes = [
         { x: -400, y: -100, width: 320, height: 200 },

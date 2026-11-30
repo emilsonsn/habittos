@@ -1,7 +1,8 @@
 <section class="study-canvas" :class="{ 'is-expanded': expanded, 'is-connecting': connecting }" style="--study-color: {{ $roadmap->color }}"
-    wire:key="study-canvas-{{ $roadmap->id }}" x-data="HabittosStudyCanvas.create($wire, @js($canvasState), @js($canManage))"
+    wire:key="study-canvas-{{ $roadmap->id }}" x-data="HabittosStudyCanvas.create($wire, $wire.canvasState, @js($canManage))"
     aria-label="Quadro visual de {{ $roadmap->title }}"
-    @pointermove.window="move($event)" @pointerup.window="end($event)" @pointercancel.window="cancelGesture()" @blur.window="cancelGesture()"
+    @pointermove.window="move($event)" @pointerup.window="end($event)" @pointercancel.window="cancelGesture()" @blur.window="cancelGesture(); tabPressed = false"
+    @keydown.tab.window.capture="startHorizontalScroll($event)" @keyup.tab.window.capture="tabPressed = false"
     @keydown.escape.prevent.stop="escape()">
     <header class="study-canvas-toolbar">
         <div class="study-canvas-identity"><span class="study-canvas-symbol" aria-hidden="true"><x-icon name="studies" /></span><div><strong>Seu mapa de aprendizado</strong><small>{{ $roadmap->steps->count() }} etapas · {{ $roadmap->topics_count }} tópicos</small></div></div>
@@ -15,8 +16,8 @@
         </div>
     </header>
     <div class="study-canvas-viewport" x-ref="viewport" :style="gridStyle()" :class="{ 'is-panning': gesture?.type === 'pan' }"
-        @pointerdown="startPan($event)" @wheel.prevent="wheel($event)"
-        @keydown.left.self.prevent="panX += 48" @keydown.right.self.prevent="panX -= 48" @keydown.up.self.prevent="panY += 48" @keydown.down.self.prevent="panY -= 48" tabindex="0" role="region" aria-label="Área navegável do mapa. Arraste o fundo para navegar e use os controles para ampliar.">
+        @pointerdown="startPan($event)" @wheel.prevent="wheel($event)" @pointerenter="pointerInside = true" @pointerleave="pointerInside = false"
+        @keydown.left.self.prevent="panX += 48" @keydown.right.self.prevent="panX -= 48" @keydown.up.self.prevent="panY += 48" @keydown.down.self.prevent="panY -= 48" tabindex="0" role="region" aria-label="Área navegável do mapa. Role para navegar, segure Tab para rolar para os lados e Ctrl para ampliar.">
         <div class="study-canvas-world" :style="worldStyle()">
             <svg class="study-canvas-links" width="1" height="1" aria-label="Conexões entre etapas">
                 <defs><marker id="study-arrow-{{ $roadmap->id }}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
@@ -87,5 +88,5 @@
         <div class="study-canvas-zoom"><button type="button" @click="zoom(1 / 1.2)" aria-label="Diminuir zoom">−</button><span x-text="Math.round(scale * 100) + '%'" aria-label="Nível de zoom"></span><button type="button" @click="zoom(1.2)" aria-label="Aumentar zoom">+</button><span class="study-canvas-control-divider"></span><button type="button" @click="fit()" title="Enquadrar toda a trilha" aria-label="Enquadrar toda a trilha"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5"/></svg></button></div>
         <div class="study-canvas-save" role="status" :class="{ 'has-error': error }" x-cloak x-show="notice"><span class="study-canvas-save-dot" :class="{ 'is-busy': busy }"></span><span x-text="notice"></span></div>
     </div>
-    <footer class="study-canvas-footer"><span>Arraste o fundo para navegar · Ctrl + rolagem para zoom @if ($canManage) · Arraste as etapas para posicionar @endif</span><span class="study-canvas-legend"><i></i>Conexões do seu aprendizado</span></footer>
+    <footer class="study-canvas-footer"><span>Role ou arraste para navegar · Tab + rolagem para os lados · Ctrl + rolagem para zoom @if ($canManage) · Arraste as etapas para posicionar @endif</span><span class="study-canvas-legend"><i></i>Conexões do seu aprendizado</span></footer>
 </section>
