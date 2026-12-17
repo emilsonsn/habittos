@@ -18,7 +18,7 @@ class EntryRules
                 }
             }],
             'date' => ['required', 'date_format:Y-m-d'],
-            'category_id' => ['nullable', Rule::exists('categories', 'id')->where('workspace_id', $workspaceId)],
+            'category_id' => ['nullable', Rule::exists('categories', 'id')->where('workspace_id', $workspaceId)->where('type', is_string($type) ? $type : null)],
             'paid' => ['sometimes', 'boolean'],
             'is_fixed' => ['sometimes', 'boolean'],
             'is_installment' => ['sometimes', 'boolean'],

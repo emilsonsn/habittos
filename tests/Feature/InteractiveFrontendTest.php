@@ -30,7 +30,7 @@ class InteractiveFrontendTest extends TestCase
         $workspace = $user->workspaces()->firstOrFail();
         $this->assertSame('Nossa casa', $workspace->name);
         $this->assertSame($workspace->id, session('active_workspace_id'));
-        $this->assertCount(8, $workspace->categories);
+        $this->assertCount(17, $workspace->categories);
     }
 
     public function test_switcher_cannot_select_an_environment_without_membership(): void

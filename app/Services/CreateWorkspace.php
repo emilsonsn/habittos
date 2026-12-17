@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\EntryType;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Http\UploadedFile;
@@ -14,8 +15,10 @@ class CreateWorkspace
         return DB::transaction(function () use ($owner, $name, $cover, $positionX, $positionY) {
             $workspace = Workspace::create(['name' => $name, 'owner_id' => $owner->id]);
             $workspace->members()->attach($owner, ['permissions' => []]);
-            foreach (['Moradia', 'Alimentação', 'Transporte', 'Saúde', 'Lazer', 'Família', 'Assinaturas', 'Outros'] as $category) {
-                $workspace->categories()->create(['name' => $category]);
+            foreach (EntryType::cases() as $type) {
+                foreach ($type->defaultCategories() as $category) {
+                    $workspace->categories()->create(['name' => $category, 'type' => $type->value]);
+                }
             }
             if ($cover) {
                 app(WorkspaceCover::class)->save($workspace, $cover, $positionX, $positionY);

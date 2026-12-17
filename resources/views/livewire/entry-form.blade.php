@@ -34,16 +34,25 @@
                     <span class="field-error">{{ $message }}</span>
                 @enderror
             </label>
-            <label>Categoria<select wire:model="form.category_id">
-                    <option value="">Sem categoria</option>
-                    @foreach ($categories as $category)
-                        <option value="{{ $category->id }}">{{ $category->name }}</option>
-                    @endforeach
-                </select>
+            <div class="category-field">
+                <label for="entry-category">Categoria</label>
+                <div class="category-select">
+                    <select id="entry-category" wire:model="form.category_id">
+                        <option value="">Sem categoria</option>
+                        @foreach ($categories as $category)
+                            <option value="{{ $category->id }}" wire:key="entry-category-{{ $category->id }}">{{ $category->name }}</option>
+                        @endforeach
+                    </select>
+                    @can('budget.manage', $workspace)
+                        <button type="button" class="indicator-pencil category-manage" wire:click="manageCategories"
+                            wire:loading.attr="disabled" wire:target="manageCategories" aria-haspopup="dialog"
+                            aria-label="Gerenciar categorias" title="Gerenciar categorias"><x-icon name="settings" /></button>
+                    @endcan
+                </div>
                 @error('form.category_id')
                     <span class="field-error">{{ $message }}</span>
                 @enderror
-            </label>
+            </div>
         </div>
         @if (($form['type'] ?? null) === \App\Enums\EntryType::Expense->value)
             <div class="check-group">
@@ -93,4 +102,7 @@
         <x-create-form-actions class="form-actions" save-action="save" another-action="saveAndCreateAnother" :editing="$entryId !== null"
             cancel-action="cancel" />
     </form>
+    @can('budget.manage', $workspace)
+        <livewire:category-manager :workspace-id="$workspaceId" :key="'category-manager-'.$workspaceId" />
+    @endcan
 </div>

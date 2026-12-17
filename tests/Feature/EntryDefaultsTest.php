@@ -37,7 +37,7 @@ class EntryDefaultsTest extends TestCase
         $user = User::factory()->create();
         $workspace = app(CreateWorkspace::class)->handle($user, 'Casa');
         $this->actingAs($user);
-        $category = $workspace->categories()->firstOrFail();
+        $category = $workspace->categories()->where('type', 'income')->firstOrFail();
         $component = Livewire::test(EntryForm::class, ['workspaceId' => $workspace->id])
             ->assertSee('Salvar e cadastrar novo')
             ->set('form.description', 'Salário')->set('form.amount', '1234.56')

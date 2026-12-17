@@ -11,7 +11,6 @@ use App\Services\FinancialSummary;
 use App\Services\Money;
 use App\Services\OpenFinancialMonth;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
@@ -35,8 +34,6 @@ class FinanceDashboard extends Component
     public string $selectedMonth = '';
 
     public string $reserveInput = '0';
-
-    public string $categoryName = '';
 
     public string $message = '';
 
@@ -314,15 +311,12 @@ class FinanceDashboard extends Component
         $this->message = 'Planejamento salvo.';
     }
 
-    public function saveCategory(): void
+    #[On('categories-changed')]
+    public function categoriesChanged(int $workspaceId, string $type, ?int $createdId = null, ?int $deletedId = null): void
     {
-        $workspace = $this->workspace();
-        Gate::authorize(Permission::BudgetManage->value, $workspace);
-        $this->categoryName = trim($this->categoryName);
-        $data = $this->validate(['categoryName' => ['required', 'string', 'max:80', Rule::unique('categories', 'name')->where('workspace_id', $workspace->id)]]);
-        $workspace->categories()->create(['name' => $data['categoryName']]);
-        $this->categoryName = '';
-        $this->message = 'Categoria criada.';
+        if ($workspaceId === $this->workspaceId && $deletedId !== null) {
+            $this->categoryFilter = array_values(array_filter($this->categoryFilter, fn ($id) => (string) $id !== (string) $deletedId));
+        }
     }
 
     public function deleteEntry(int $id): void

@@ -22,7 +22,7 @@ Em uma instalação já configurada, use `composer install` e `php artisan migra
 - Inclusão de contas existentes por e-mail, alteração de permissões e remoção de acesso. Não há envio de convites por e-mail nesta versão.
 - Receitas, despesas e investimentos, com criação, edição, exclusão, data, categoria, observações, status de efetivação e marcador de compromisso fixo.
 - Dashboard por mês, saldo realizado e projetado, despesas por categoria e acompanhamento semanal.
-- Planejamento mensal de reserva e limite semanal, com categorias próprias por ambiente.
+- Planejamento mensal de reserva e limite semanal, com categorias próprias por ambiente e separadas por tipo de registro (despesa, receita e investimento). No formulário de lançamento, o select mostra apenas as categorias do tipo escolhido, e o botão de engrenagem ao lado dele abre um popup para criar, renomear e excluir categorias de cada tipo. Excluir uma categoria não apaga lançamentos: eles ficam sem categoria.
 - Metas financeiras anuais e mensais, com valor desejado e atualização manual de progresso.
 - Interface própria com navegação Livewire, dropdown de ambientes com busca e teclado, criação em modal, estados de carregamento e layout responsivo.
 - Configurações do ambiente com alteração do nome e exclusão exclusiva do proprietário mediante confirmação pelo nome.
@@ -48,7 +48,7 @@ O proprietário tem acesso completo e não pode ser removido ou ter suas permiss
 | `finance.create` | Criar lançamentos |
 | `finance.update` | Editar lançamentos |
 | `finance.delete` | Excluir lançamentos |
-| `budget.manage` | Alterar planejamento e criar categorias |
+| `budget.manage` | Alterar planejamento e gerenciar categorias |
 | `goals.view` | Ver metas |
 | `goals.manage` | Criar metas, atualizar progresso e excluir |
 | `members.manage` | Gerenciar acessos de membros comuns |

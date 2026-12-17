@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Enums\EntryType;
 use App\Enums\FinanceSection;
+use App\Enums\Permission;
 use App\Models\Entry;
 use App\Models\Workspace;
 use App\Services\EntryRules;
@@ -11,6 +12,7 @@ use App\Services\Money;
 use App\Services\SaveEntry;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 class EntryForm extends Component
@@ -115,6 +117,35 @@ class EntryForm extends Component
         $this->dispatch('entry-saved', workspaceId: $this->workspaceId, close: false);
     }
 
+    public function updatedForm(mixed $value, string $key): void
+    {
+        // Cada categoria pertence a um tipo de registro; ao trocar o tipo, a seleção anterior deixa de valer.
+        if ($key === 'type') {
+            $this->form['category_id'] = null;
+        }
+    }
+
+    public function manageCategories(): void
+    {
+        Gate::authorize(Permission::BudgetManage->value, $this->workspace());
+        $this->dispatch('open-category-manager', workspaceId: $this->workspaceId, type: (string) ($this->form['type'] ?? EntryType::Expense->value))->to(CategoryManager::class);
+    }
+
+    #[On('categories-changed')]
+    public function categoriesChanged(int $workspaceId, string $type, ?int $createdId = null, ?int $deletedId = null): void
+    {
+        if ($workspaceId !== $this->workspaceId) {
+            return;
+        }
+        $selected = $this->form['category_id'] ?? null;
+        if ($deletedId !== null && (string) $selected === (string) $deletedId) {
+            $this->form['category_id'] = null;
+        }
+        if ($createdId !== null && $type === ($this->form['type'] ?? null) && empty($this->form['category_id'])) {
+            $this->form['category_id'] = $createdId;
+        }
+    }
+
     public function cancel(): void
     {
         $this->dispatch('entry-form-cancelled', workspaceId: $this->workspaceId);
@@ -124,6 +155,6 @@ class EntryForm extends Component
     {
         $workspace = $this->workspace();
 
-        return view('livewire.entry-form', ['workspace' => $workspace, 'categories' => $workspace->categories()->orderBy('name')->get()]);
+        return view('livewire.entry-form', ['workspace' => $workspace, 'categories' => $workspace->categories()->where('type', (string) ($this->form['type'] ?? ''))->orderBy('name')->get()]);
     }
 }

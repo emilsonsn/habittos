@@ -20,4 +20,14 @@ enum EntryType: string
             self::Investment => 'Investimento',
         };
     }
+
+    /** Categorias criadas em todo ambiente novo. */
+    public function defaultCategories(): array
+    {
+        return match ($this) {
+            self::Expense => ['Moradia', 'Alimentação', 'Transporte', 'Saúde', 'Lazer', 'Família', 'Assinaturas', 'Outros'],
+            self::Income => ['Salário', 'Renda extra', 'Reembolsos', 'Outros'],
+            self::Investment => ['Reserva de emergência', 'Renda fixa', 'Renda variável', 'Previdência', 'Outros'],
+        };
+    }
 }

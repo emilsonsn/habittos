@@ -6,11 +6,11 @@ use App\Enums\FinanceSection;
 use App\Http\Requests\EntryRequest;
 use App\Models\Workspace;
 use App\Services\FinancialCalendar;
+use App\Services\ManageCategories;
 use App\Services\Money;
 use App\Services\OpenFinancialMonth;
 use App\Services\SaveEntry;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class FinanceController extends Controller
 {
@@ -87,10 +87,9 @@ class FinanceController extends Controller
         return back()->with('success', 'Planejamento salvo.');
     }
 
-    public function category(Request $request, Workspace $workspace)
+    public function category(Request $request, Workspace $workspace, ManageCategories $categories)
     {
-        $data = $request->validate(['name' => ['required', 'string', 'max:80', Rule::unique('categories')->where('workspace_id', $workspace->id)]]);
-        $workspace->categories()->create($data);
+        $categories->save($workspace, $request->only('name', 'type'));
 
         return back()->with('success', 'Categoria criada.');
     }

@@ -11,8 +11,14 @@
                     <fieldset>
                         <legend class="sr-only">Filtrar por categorias</legend>
                         <label class="checkbox"><input type="checkbox" wire:model.live="categoryFilter" value="uncategorized">Sem categoria</label>
-                        @foreach ($categories as $category)
-                            <label class="checkbox" wire:key="category-filter-{{ $category->id }}"><input type="checkbox" wire:model.live="categoryFilter" value="{{ $category->id }}">{{ $category->name }}</label>
+                        @foreach (\App\Enums\EntryType::options() as $categoryType => $categoryTypeLabel)
+                            @php($typeCategories = $categories->where('type', $categoryType))
+                            @if ($typeCategories->isNotEmpty())
+                                <span class="entry-category-group" wire:key="category-filter-group-{{ $categoryType }}">{{ $categoryTypeLabel }}</span>
+                                @foreach ($typeCategories as $category)
+                                    <label class="checkbox" wire:key="category-filter-{{ $category->id }}"><input type="checkbox" wire:model.live="categoryFilter" value="{{ $category->id }}">{{ $category->name }}</label>
+                                @endforeach
+                            @endif
                         @endforeach
                     </fieldset>
                     @if ($categoryFilter !== [])

@@ -62,7 +62,7 @@ class WorkspaceOnboardingTest extends TestCase
         $this->assertSame($user->id, $workspace->owner_id);
         $this->assertSame(20, $workspace->cover_position_x);
         $this->assertSame(80, $workspace->cover_position_y);
-        $this->assertCount(8, $workspace->categories);
+        $this->assertCount(17, $workspace->categories);
         $this->assertSame($workspace->id, session('active_workspace_id'));
         Storage::disk('local')->assertExists($workspace->cover_path);
         $form->call('createWorkspace')->assertRedirect(route('home'));

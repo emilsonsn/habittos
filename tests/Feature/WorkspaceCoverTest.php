@@ -28,7 +28,7 @@ class WorkspaceCoverTest extends TestCase
         Storage::disk('local')->assertExists($workspace->cover_path);
         $this->withSession(['active_workspace_id' => $workspace->id])->get(route('home'))->assertOk()
             ->assertSeeInOrder(['class="home-cover"', $workspace->coverUrl(), 'Indicadores do ambiente'], false);
-        $this->assertSame(8, $workspace->categories()->count());
+        $this->assertSame(17, $workspace->categories()->count());
         Livewire::test(WorkspaceSwitcher::class)->set('name', 'Sem capa')->call('createWorkspace')->assertHasNoErrors();
         $this->assertNull($user->workspaces()->where('name', 'Sem capa')->firstOrFail()->cover_path);
     }

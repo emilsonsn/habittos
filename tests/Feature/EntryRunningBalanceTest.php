@@ -48,7 +48,7 @@ class EntryRunningBalanceTest extends TestCase
             ->assertSee('<th scope="col" class="number">Saldo</th>', false)
             ->assertSee('Antes: R$ 25,00')->assertSee('R$ -65,00')
             ->set('categoryFilter', [(string) $category->id])
-            ->assertDontSee('Salário')->assertSee('Cinema')->assertSee('Compra final')
+            ->assertDontSee('<strong>Salário</strong>', false)->assertSee('Cinema')->assertSee('Compra final')
             ->assertViewHas('entryBalances', $expected)
             ->call('togglePaid', $expense->id)->assertViewHas('entryBalances', $expected)
             ->call('deleteEntry', $expense->id)
