@@ -23,12 +23,6 @@ $navigation = [['label' => 'Ano anterior', 'text' => '« Ano', 'month' => $selec
             </div>
         </form>
     @endif
-    <div class="month-controls">
-        @foreach ($navigation as $item)
-            <button type="button" class="button secondary month-step" wire:click="openMonth('{{ $item['month'] }}')"
-                wire:loading.attr="disabled" aria-label="{{ $item['label'] }}">{{ $item['text'] }}</button>
-        @endforeach
-    </div>
     @if ($entries->isEmpty())
         @can('finance.create', $workspace)
             @can('budget.manage', $workspace)
@@ -38,6 +32,12 @@ $navigation = [['label' => 'Ano anterior', 'text' => '« Ano', 'month' => $selec
             @endcan
         @endcan
     @endif
+    <div class="month-controls">
+        @foreach ($navigation as $item)
+            <button type="button" class="button secondary month-step" wire:click="openMonth('{{ $item['month'] }}')"
+                wire:loading.attr="disabled" aria-label="{{ $item['label'] }}">{{ $item['text'] }}</button>
+        @endforeach
+    </div>
     @error('synchronization')
         <p class="field-error" role="alert">{{ $message }}</p>
     @enderror
