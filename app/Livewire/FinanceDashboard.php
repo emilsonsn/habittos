@@ -11,11 +11,13 @@ use App\Services\FinancialSummary;
 use App\Services\Money;
 use App\Services\OpenFinancialMonth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Normalizer;
 
 class FinanceDashboard extends Component
 {
@@ -27,6 +29,8 @@ class FinanceDashboard extends Component
 
     #[Url(as: 'category', except: [])]
     public array $categoryFilter = [];
+
+    public string $entrySearch = '';
 
     #[Locked]
     public string $section = 'dashboard';
@@ -88,7 +92,9 @@ class FinanceDashboard extends Component
     {
         $workspace = $this->workspace();
         Gate::authorize(Permission::FinanceUpdate->value, $workspace);
-        $this->editingEntryId = $workspace->entries()->findOrFail($id)->id;
+        $entry = $workspace->entries()->findOrFail($id);
+        abort_if($entry->creditCardPayment()->exists(), 403);
+        $this->editingEntryId = $entry->id;
         $this->entryFormVersion++;
         $this->entryFormOpen = true;
     }
@@ -323,7 +329,9 @@ class FinanceDashboard extends Component
     {
         $workspace = $this->workspace();
         Gate::authorize(Permission::FinanceDelete->value, $workspace);
-        $workspace->entries()->findOrFail($id)->delete();
+        $entry = $workspace->entries()->findOrFail($id);
+        abort_if($entry->creditCardPayment()->exists(), 403);
+        $entry->delete();
         $this->message = 'Lançamento excluído.';
     }
 
@@ -332,6 +340,7 @@ class FinanceDashboard extends Component
         $workspace = $this->workspace();
         Gate::authorize(Permission::FinanceUpdate->value, $workspace);
         $entry = $workspace->entries()->findOrFail($id);
+        abort_if($entry->creditCardPayment()->exists(), 403);
         $entry->update(['paid' => ! $entry->paid]);
         $this->message = $entry->paid ? 'Lançamento efetivado.' : 'Lançamento marcado como pendente.';
     }
@@ -349,6 +358,21 @@ class FinanceDashboard extends Component
                 $selectedCategories,
                 true,
             ));
+        }
+
+        $search = trim($this->entrySearch);
+        if ($this->section === FinanceSection::Entries->value && $search !== '') {
+            $withoutAccents = fn (string $value): string => preg_replace(
+                '/\p{Mn}/u',
+                '',
+                Normalizer::normalize($value, Normalizer::FORM_D) ?: $value,
+            ) ?? $value;
+            $search = $withoutAccents($search);
+            $summary['entries'] = $summary['entries']->filter(fn ($entry) => collect([
+                $entry->description,
+                $entry->category?->name ?? 'Sem categoria',
+                $entry->notes ?? '',
+            ])->contains(fn ($field) => Str::contains($withoutAccents($field), $search, ignoreCase: true)));
         }
 
         return view('livewire.finance-dashboard', $summary + [

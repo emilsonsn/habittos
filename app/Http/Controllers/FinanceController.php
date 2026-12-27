@@ -21,7 +21,7 @@ class FinanceController extends Controller
 
         $section = FinanceSection::from($section);
 
-        return view('finance.index', compact('workspace', 'month', 'section'));
+        return view($section === FinanceSection::CreditCards ? 'finance.credit-cards' : 'finance.index', compact('workspace', 'month', 'section'));
     }
 
     public function openMonth(Request $request, Workspace $workspace, OpenFinancialMonth $opener)
@@ -71,7 +71,9 @@ class FinanceController extends Controller
 
     public function destroy(Workspace $workspace, int $entry)
     {
-        $workspace->entries()->findOrFail($entry)->delete();
+        $entry = $workspace->entries()->findOrFail($entry);
+        abort_if($entry->creditCardPayment()->exists(), 403);
+        $entry->delete();
 
         return back()->with('success', 'Lançamento excluído.');
     }

@@ -26,6 +26,7 @@ class SaveEntry
             Workspace::whereKey($workspace->id)->lockForUpdate()->firstOrFail();
             if ($entryId) {
                 $entry = $workspace->entries()->findOrFail($entryId);
+                abort_if($entry->creditCardPayment()->exists(), 403);
                 $entry->update($data);
 
                 return $entry;

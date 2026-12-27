@@ -39,6 +39,11 @@ class Workspace extends Model
         return $member && in_array($permission->value, $member->pivot->permissions ?? [], true);
     }
 
+    public function creditCards(): HasMany
+    {
+        return $this->hasMany(CreditCard::class);
+    }
+
     public function entries(): HasMany
     {
         return $this->hasMany(Entry::class);

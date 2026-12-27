@@ -10,6 +10,7 @@ enum FinanceSection: string
     case InstallmentExpenses = 'installment-expenses';
     case Investments = 'investments';
     case Entries = 'entries';
+    case CreditCards = 'credit-cards';
 
     public function label(): string
     {
@@ -20,6 +21,7 @@ enum FinanceSection: string
             self::InstallmentExpenses => 'Despesas parceladas',
             self::Investments => 'Investimentos',
             self::Entries => 'Lançamentos do mês',
+            self::CreditCards => 'Cartões de crédito',
         };
     }
 
@@ -37,6 +39,7 @@ enum FinanceSection: string
             self::InstallmentExpenses => '/financeiro/despesas-parceladas',
             self::Investments => '/financeiro/investimentos',
             self::Entries => '/financeiro/lancamentos',
+            self::CreditCards => '/financeiro/cartoes',
         };
     }
 }

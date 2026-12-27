@@ -49,6 +49,7 @@ class EntryForm extends Component
         $this->section = $section;
         $workspace = $this->workspace();
         $entry = $entryId ? $workspace->entries()->findOrFail($entryId) : null;
+        abort_if($entry && $entry->creditCardPayment()->exists(), 403);
         $this->form = $entry ? [
             'description' => $entry->description,
             'type' => $entry->type,

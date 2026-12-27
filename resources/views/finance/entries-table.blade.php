@@ -4,7 +4,14 @@
         <div><span class="eyebrow">CADA MOVIMENTO CONTA</span>
             <h2>{{ $heading ?? 'Lançamentos do mês' }} <span class="count">{{ $entries->count() }}</span></h2>
         </div>
-        @if ($showCategory)
+    </div>
+    @if ($showCategory)
+        <div class="entry-filters">
+            <div class="entry-search">
+                <label class="sr-only" for="entry-search">Buscar por descrição, categoria ou observação</label>
+                <input id="entry-search" type="search" wire:model.live.debounce.300ms="entrySearch"
+                    placeholder="Buscar por descrição, categoria ou observação">
+            </div>
             <details class="entry-category-filter">
                 <summary>Categorias <span>{{ count($categoryFilter) ? count($categoryFilter).' '.(count($categoryFilter) === 1 ? 'selecionada' : 'selecionadas') : 'Todas as categorias' }}</span></summary>
                 <div class="entry-category-options">
@@ -26,14 +33,15 @@
                     @endif
                 </div>
             </details>
-        @endif
-    </div>
-    @if ($showCategory)
-        <p class="muted entry-balance-note">Saldo acumulado desde o início do ciclo, incluindo pendentes: receitas e retiradas de investimentos aumentam o saldo; despesas e aportes reduzem. O filtro de categorias preserva o saldo completo. Mais recentes primeiro.</p>
+        </div>
+        <p class="muted entry-balance-note">Saldo acumulado desde o início do ciclo, incluindo pendentes: receitas e retiradas de investimentos aumentam o saldo; despesas e aportes reduzem. A busca e o filtro de categorias preservam o saldo completo. Mais recentes primeiro.</p>
     @endif
     @if ($entries->isEmpty())
         <div class="empty-state"><span>↗</span>
-            @if ($showCategory && $categoryFilter !== [])
+            @if ($showCategory && trim($entrySearch) !== '')
+                <h3>Nenhum lançamento encontrado para a busca.</h3>
+                <button type="button" class="button secondary" wire:click="$set('entrySearch', '')">Limpar busca</button>
+            @elseif ($showCategory && $categoryFilter !== [])
                 <h3>Nenhum lançamento nas categorias selecionadas neste mês.</h3>
                 <p>Escolha outras categorias ou volte a exibir todos os lançamentos.</p>
                 <button type="button" class="button secondary" wire:click="$set('categoryFilter', [])">Limpar filtro</button>
@@ -80,10 +88,14 @@
                             <td>{{ $entry->date->format('d/m') }}</td>
                             <td>
                                 @can('finance.update', $workspace)
+                                  @if (! $entry->creditCardPayment)
                                     <button type="button"
                                         class="tag status-toggle {{ $entry->paid ? 'settled' : 'pending' }}"
                                         wire:click="togglePaid({{ $entry->id }})" wire:loading.attr="disabled"
                                         title="Alternar status">{{ $entry->paid ? 'Efetivado' : 'Pendente' }}</button>
+                                  @else
+                                    <span class="tag settled">Efetivado</span>
+                                  @endif
                                 @else
                                     <span
                                         class="tag {{ $entry->paid ? 'settled' : 'pending' }}">{{ $entry->paid ? 'Efetivado' : 'Pendente' }}</span>
@@ -103,6 +115,7 @@
                             @endif
                             <td>
                                 <div class="row-actions">
+                                    @if (! $entry->creditCardPayment)
                                     @can('finance.update', $workspace)
                                         <button type="button" class="text-button" wire:click="editEntry({{ $entry->id }})" wire:loading.attr="disabled">Editar</button>
                                         @endcan @can('finance.delete', $workspace)
@@ -111,6 +124,9 @@
                                             data-confirm="Este lançamento será excluído definitivamente e os saldos e resumos serão recalculados." data-confirm-title="Excluir lançamento?" data-confirm-label="Excluir lançamento" data-confirm-subject="{{ $entry->description }}"
                                             wire:loading.attr="disabled">Excluir</button>
                                     @endcan
+                                    @else
+                                        <small>Pagamento de fatura</small>
+                                    @endif
                                 </div>
                             </td>
                         </tr>

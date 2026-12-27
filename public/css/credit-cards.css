@@ -1,0 +1,416 @@
+.credit-page .credit-overview-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.credit-page .credit-primary-metric {
+    background: #7776d8;
+    color: #fff;
+}
+.credit-page .credit-primary-metric .metric-label,
+.credit-page .credit-primary-metric small {
+    color: #eeedff;
+}
+.credit-page .credit-primary-metric strong {
+    color: #fff;
+}
+.credit-section {
+    margin-top: 20px;
+}
+.credit-section-heading {
+    gap: 18px;
+    align-items: center;
+    margin-bottom: 25px;
+}
+.credit-section-heading h2 {
+    margin: 5px 0;
+}
+.credit-section-heading p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 0;
+}
+.credit-section-heading .button {
+    flex-shrink: 0;
+}
+.credit-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr));
+    gap: 18px;
+}
+.credit-card-item {
+    min-width: 0;
+    max-width: 260px;
+}
+.credit-card-art {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    min-height: 150px;
+    padding: 18px;
+    border-radius: 16px;
+    color: #fff;
+    background: linear-gradient(
+        125deg,
+        var(--card-color),
+        color-mix(in srgb, var(--card-color), #17152c 36%)
+    );
+    box-shadow: 0 12px 24px #2020441a;
+}
+.credit-card-art-light {
+    color: #201a1b;
+    background: linear-gradient(
+        125deg,
+        var(--card-color),
+        color-mix(in srgb, var(--card-color), #17152c 12%)
+    );
+}
+.credit-card-art-light .credit-card-art-bottom small,
+.credit-card-art-light .credit-card-art-bottom strong {
+    color: #201a1b;
+}
+.credit-card-art-light .card-network-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 34px;
+    padding: 2px;
+    border-radius: 7px;
+    background: #fff;
+    flex-shrink: 0;
+}
+.card-network-mark svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.credit-card-chip {
+    border-color: #201a1b80;
+}
+.credit-card-art::after {
+    content: "";
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    right: -65px;
+    bottom: -125px;
+    border: 32px solid #ffffff10;
+    border-radius: 50%;
+    pointer-events: none;
+}
+.credit-card-art-top,
+.credit-card-art-bottom {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    align-items: center;
+}
+.credit-card-art-top > svg {
+    opacity: 0.75;
+    width: 25px;
+    height: 25px;
+}
+.card-network-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 34px;
+    padding: 2px;
+    border-radius: 7px;
+    background: #fff;
+    flex-shrink: 0;
+}
+.card-network-mark svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.credit-card-chip {
+    display: block;
+    width: 33px;
+    height: 25px;
+    border: 1px solid #ffffff85;
+    border-radius: 6px;
+    background: linear-gradient(
+        90deg,
+        #ffffff2b 48%,
+        #ffffff73 50%,
+        #ffffff2b 53%
+    );
+}
+.credit-card-art-bottom {
+    align-items: flex-end;
+}
+.credit-card-art-bottom > div {
+    min-width: 0;
+}
+.credit-card-art-bottom small,
+.credit-card-art-bottom strong {
+    display: block;
+    color: #fff;
+}
+.credit-card-art-bottom small {
+    font-size: 9px;
+    letter-spacing: 1.1px;
+    opacity: 0.74;
+    margin-bottom: 7px;
+}
+.credit-card-art-bottom strong {
+    font-size: 16px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+}
+.credit-card-art-limit {
+    text-align: right;
+    flex-shrink: 0;
+}
+.credit-card-details {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 15px;
+}
+.credit-card-details > div:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: baseline;
+    font-size: 12px;
+}
+.credit-card-details span,
+.credit-card-dates {
+    color: var(--muted);
+}
+.credit-card-details strong {
+    color: var(--ink);
+    font-size: 14px;
+}
+.credit-card-actions {
+    display: flex;
+    gap: 3px;
+}
+.credit-icon-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 7px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+}
+.credit-icon-button:hover,
+.credit-icon-button:focus-visible {
+    background: var(--soft);
+    color: var(--ink);
+}
+.credit-icon-button.danger:hover {
+    color: #c16c68;
+}
+.credit-icon-button svg {
+    width: 17px;
+    height: 17px;
+}
+.credit-card-invoice {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 0 7px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+}
+.credit-card-invoice span {
+    color: var(--muted);
+}
+.credit-card-invoice strong {
+    color: var(--ink);
+    font-size: 14px;
+}
+.credit-card-invoice small {
+    color: var(--green);
+}
+.credit-card-dates {
+    font-size: 11px;
+    margin: 3px 0 0;
+}
+.credit-card-dates span {
+    padding: 0 4px;
+}
+.credit-empty {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 22px;
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    grid-column: 1 / -1;
+}
+.credit-empty strong {
+    color: var(--ink);
+    font-size: 13px;
+}
+.credit-empty p {
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+.credit-empty-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--soft);
+    color: var(--primary);
+}
+.credit-month-badge {
+    color: var(--muted);
+    background: var(--soft);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 11px;
+    white-space: nowrap;
+}
+.credit-invoice + .credit-invoice {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+}
+.credit-invoice-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin: 0 0 14px;
+}
+.credit-invoice-name,
+.credit-invoice-total {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.credit-invoice-name div {
+    display: grid;
+    gap: 4px;
+}
+.credit-invoice-name strong,
+.credit-invoice-total strong {
+    font-size: 13px;
+    color: var(--ink);
+}
+.credit-invoice-name small {
+    font-size: 10px;
+    color: var(--muted);
+}
+.credit-color-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--card-color);
+    flex-shrink: 0;
+}
+.credit-invoice table {
+    width: 100%;
+}
+.credit-payment {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: end;
+    justify-content: flex-end;
+    padding-top: 16px;
+}
+.credit-payment label {
+    display: grid;
+    gap: 5px;
+    color: var(--muted);
+    font-size: 11px;
+}
+.credit-color-field {
+    border: 0;
+    padding: 0;
+    margin: 0;
+}
+.credit-color-field legend {
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+.credit-color-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.credit-color-selection {
+    display: block;
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 11px;
+}
+.credit-color-option {
+    position: relative;
+    cursor: pointer;
+}
+.credit-color-option input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+.credit-color-option span {
+    display: block;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--card-color);
+    border: 3px solid var(--surface, #fff);
+    box-shadow: 0 0 0 1px var(--line);
+}
+.credit-color-option input:checked + span {
+    box-shadow: 0 0 0 2px var(--primary);
+}
+.credit-color-option input:focus-visible + span {
+    outline: 2px solid var(--ink);
+    outline-offset: 4px;
+}
+@media (max-width: 800px) {
+    .credit-page .credit-overview-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 540px) {
+    .credit-page .credit-overview-grid {
+        grid-template-columns: 1fr;
+    }
+    .credit-page .metric {
+        min-height: 120px;
+    }
+    .credit-page .metric-label {
+        margin-bottom: 14px;
+    }
+    .credit-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+    .credit-invoice-heading {
+        align-items: flex-start;
+    }
+    .credit-invoice-total {
+        align-items: flex-end;
+        flex-direction: column;
+    }
+    .credit-payment {
+        justify-content: flex-start;
+    }
+}

@@ -16,7 +16,7 @@ class FinancialSummary
         $end = $period['end'];
         // Short transition cycles still have four non-overlapping ranges.
         $weekLength = min(7, max(1, intdiv((int) $start->diffInDays($end), 3)));
-        $entries = $workspace->entries()->with('category')->where('date', '>=', $start->toDateString())->where('date', '<', $end->toDateString())->orderByDesc('date')->orderByDesc('id')->get();
+        $entries = $workspace->entries()->with(['category', 'creditCardPayment'])->where('date', '>=', $start->toDateString())->where('date', '<', $end->toDateString())->orderByDesc('date')->orderByDesc('id')->get();
         $runningBalance = 0;
         $entryBalances = [];
         // Reverse the date/id ordering to calculate each step before category filtering.

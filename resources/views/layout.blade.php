@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="{{ asset('css/routine.css') }}?v={{ filemtime(public_path('css/routine.css')) }}" data-navigate-track>
     <link rel="stylesheet" href="{{ asset('css/confirmation.css') }}" data-navigate-track>
     <link rel="stylesheet" href="{{ asset('css/studies.css') }}?v={{ filemtime(public_path('css/studies.css')) }}" data-navigate-track>
+    <link rel="stylesheet" href="{{ asset('css/credit-cards.css') }}?v={{ filemtime(public_path('css/credit-cards.css')) }}" data-navigate-track>
     @livewireStyles
 </head>
 

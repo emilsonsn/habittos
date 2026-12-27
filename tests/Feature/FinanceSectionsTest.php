@@ -107,6 +107,40 @@ class FinanceSectionsTest extends TestCase
             ->assertSet('categoryFilter', [(string) $leisure->id, 'uncategorized'])->assertSee('Cinema')->assertSee('Avulso')->assertDontSee('Ônibus');
     }
 
+    public function test_monthly_entries_search_description_category_and_notes_without_changing_balances(): void
+    {
+        $workspace = $this->workspace();
+        $health = $workspace->categories()->where('name', 'Saúde')->firstOrFail();
+        $entry = fn ($description, $date, $extra = []) => $workspace->entries()->create($extra + [
+            'description' => $description, 'type' => 'expense', 'amount_cents' => 1000, 'date' => $date,
+        ]);
+        $entry('Mercado', '2026-10-10');
+        $consultation = $entry('Consulta médica', '2026-10-11', ['category_id' => $health->id]);
+        $receipt = $entry('Recibo', '2026-10-12', ['notes' => 'Sessão com desconto 🔥']);
+        $entry('Consulta do próximo mês', '2026-11-10');
+        $other = app(CreateWorkspace::class)->handle(auth()->user(), 'Outro');
+        $other->entries()->create(['description' => 'Consulta em outro ambiente', 'type' => 'expense', 'amount_cents' => 1000, 'date' => '2026-10-11']);
+
+        $this->get(route('finance.entries', [$workspace, 'month' => '2026-10']))
+            ->assertOk()->assertSee('type="search"', false);
+
+        Livewire::test(FinanceDashboard::class, ['workspaceId' => $workspace->id, 'month' => '2026-10', 'section' => 'entries'])
+            ->set('entrySearch', '  CONSULTA MED  ')
+            ->assertViewHas('entries', fn ($entries) => $entries->values()->modelKeys() === [$consultation->id])
+            ->assertViewHas('entryBalances', fn ($balances) => $balances[$consultation->id] === ['before' => -1000, 'after' => -2000])
+            ->set('entrySearch', 'consulta')
+            ->assertViewHas('entries', fn ($entries) => $entries->values()->modelKeys() === [$consultation->id])
+            ->set('entrySearch', 'saude')
+            ->assertViewHas('entries', fn ($entries) => $entries->values()->modelKeys() === [$consultation->id])
+            ->set('entrySearch', 'sessao com desconto 🔥')
+            ->assertViewHas('entries', fn ($entries) => $entries->values()->modelKeys() === [$receipt->id])
+            ->set('categoryFilter', [(string) $health->id])
+            ->assertSee('Nenhum lançamento encontrado para a busca.')
+            ->assertSee('Limpar busca')
+            ->set('entrySearch', '')
+            ->assertViewHas('entries', fn ($entries) => $entries->values()->modelKeys() === [$consultation->id]);
+    }
+
     public function test_investments_reuse_entry_actions_and_follow_cycle_and_workspace_filters(): void
     {
         $workspace = $this->workspace();
