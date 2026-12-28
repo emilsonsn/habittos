@@ -14,6 +14,9 @@
                 <input id="month" type="month" wire:model.live="selectedMonth" required>
                 <button type="button" class="button secondary" wire:click="openCurrentMonth" wire:loading.attr="disabled">Mês atual</button>
             </form>
+            @if ($financeSection === \App\Enums\FinanceSection::Entries)
+                @include('finance.export-dialog')
+            @endif
             @can('finance.create', $workspace)
                 <button type="button" class="button" wire:click="createEntry" wire:loading.attr="disabled">+ Novo lançamento</button>
             @endcan

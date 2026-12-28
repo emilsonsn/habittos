@@ -6,18 +6,17 @@ use App\Enums\FinanceSection;
 use App\Enums\FinancialIndicator;
 use App\Enums\Permission;
 use App\Models\Workspace;
+use App\Services\FilterEntries;
 use App\Services\FinancialCalendar;
 use App\Services\FinancialSummary;
 use App\Services\Money;
 use App\Services\OpenFinancialMonth;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
-use Normalizer;
 
 class FinanceDashboard extends Component
 {
@@ -351,28 +350,8 @@ class FinanceDashboard extends Component
         $workspace = $this->workspace();
 
         $summary = app(FinancialSummary::class)->forMonth($workspace, $this->month);
-        if ($this->section === FinanceSection::Entries->value && $this->categoryFilter !== []) {
-            $selectedCategories = array_map('strval', $this->categoryFilter);
-            $summary['entries'] = $summary['entries']->filter(fn ($entry) => in_array(
-                $entry->category_id === null ? 'uncategorized' : (string) $entry->category_id,
-                $selectedCategories,
-                true,
-            ));
-        }
-
-        $search = trim($this->entrySearch);
-        if ($this->section === FinanceSection::Entries->value && $search !== '') {
-            $withoutAccents = fn (string $value): string => preg_replace(
-                '/\p{Mn}/u',
-                '',
-                Normalizer::normalize($value, Normalizer::FORM_D) ?: $value,
-            ) ?? $value;
-            $search = $withoutAccents($search);
-            $summary['entries'] = $summary['entries']->filter(fn ($entry) => collect([
-                $entry->description,
-                $entry->category?->name ?? 'Sem categoria',
-                $entry->notes ?? '',
-            ])->contains(fn ($field) => Str::contains($withoutAccents($field), $search, ignoreCase: true)));
+        if ($this->section === FinanceSection::Entries->value) {
+            $summary['entries'] = app(FilterEntries::class)->handle($summary['entries'], $this->categoryFilter, $this->entrySearch);
         }
 
         return view('livewire.finance-dashboard', $summary + [
