@@ -22,6 +22,7 @@ Em uma instalação já configurada, use `composer install` e `php artisan migra
 - Inclusão de contas existentes por e-mail, alteração de permissões e remoção de acesso. Não há envio de convites por e-mail nesta versão.
 - Receitas, despesas e investimentos, com criação, edição, exclusão, data, categoria, observações, status de efetivação e marcador de compromisso fixo.
 - Dashboard por mês, saldo realizado e projetado, despesas por categoria e acompanhamento semanal.
+- Em “Lançamentos do mês”, o botão “Exportar relatório” baixa PDF com indicadores, despesas por categoria, saldos e observações ou CSV compatível com Excel em português (UTF-8, separador `;` e decimais com vírgula). Ambos respeitam o ciclo, a busca, as categorias e a permissão `finance.view` do ambiente. Os indicadores do PDF usam o recorte exportado, sem reserva; os saldos por lançamento preservam o ciclo completo, incluindo pendentes. O PDF é gerado localmente pelo Dompdf, instalado via Composer.
 - Planejamento mensal de reserva e limite semanal, com categorias próprias por ambiente e separadas por tipo de registro (despesa, receita e investimento). No formulário de lançamento, o select mostra apenas as categorias do tipo escolhido, e o botão de engrenagem ao lado dele abre um popup para criar, renomear e excluir categorias de cada tipo. Excluir uma categoria não apaga lançamentos: eles ficam sem categoria.
 - Metas financeiras anuais e mensais, com valor desejado e atualização manual de progresso.
 - Interface própria com navegação Livewire, dropdown de ambientes com busca e teclado, criação em modal, estados de carregamento e layout responsivo.
@@ -34,6 +35,8 @@ O menu **Notas** reúne Dashboard, Favoritos e Notas, com pastas e subpastas por
 O módulo **Rotina diária** oferece uma grade de segunda a domingo, atividades por dia, sincronização manual da última semana anterior com atividades em semanas vazias e checks independentes por semana. As semanas anteriores permanecem disponíveis para consulta; a navegação segue o padrão semanal das metas. Consulte [ROTINA.md](documentation/ROTINA.md) para sincronização, histórico e permissões.
 
 O módulo **Estudos**, abaixo de Metas no sidebar, reúne roadmaps em quadro visual livre com etapas conectadas, posicionamento persistente, zoom, anotações e tópicos ordenáveis, sessões de estudo, biblioteca de links e anexos privados e um dashboard para retomar o aprendizado. Todos os dados e indicadores pertencem ao ambiente, com as permissões `studies.view` e `studies.manage`. Consulte [ESTUDOS.md](documentation/ESTUDOS.md) para o funcionamento e os limites desta versão.
+
+A integração opcional com o **Telegram** registra despesas, receitas e investimentos por mensagem, como `45,90 almoço`, com botões para corrigir ou desfazer. Consulte [TELEGRAM.md](documentation/TELEGRAM.md) para as mensagens aceitas, a configuração do bot e a segurança.
 
 
 ## Acessos

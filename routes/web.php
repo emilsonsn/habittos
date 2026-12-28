@@ -7,14 +7,18 @@ use App\Enums\StudySection;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\GoalController;
+use App\Http\Controllers\MonthlyEntriesReportController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\StudyController;
+use App\Http\Controllers\TelegramWebhookController;
 use App\Http\Controllers\WorkspaceController;
 use App\Http\Middleware\EnsureFirstWorkspace;
 use App\Models\Workspace;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/home');
+// Chamado pelo Telegram, sem sessão nem CSRF; o controller confere o segredo do webhook.
+Route::post('/telegram/webhook', TelegramWebhookController::class)->withoutMiddleware('web')->name('telegram.webhook');
 Route::middleware('guest')->group(function () {
     Route::view('/entrar', 'auth.login')->name('login');
     Route::post('/entrar', [AuthController::class, 'login'])->middleware('throttle:6,1');
@@ -31,6 +35,8 @@ Route::middleware(['auth', EnsureFirstWorkspace::class])->group(function () {
     Route::prefix('ambientes/{workspace}')->middleware('workspace')->group(function () {
         Route::get('/capa', [WorkspaceController::class, 'cover'])->name('workspaces.cover');
         Route::get('/configuracoes', fn (Workspace $workspace) => view('settings.index', compact('workspace')))->name('settings.index');
+        Route::get('/financeiro/lancamentos/relatorio', MonthlyEntriesReportController::class)
+            ->middleware('workspace:finance.view')->name('finance.entries.report');
         Route::post('/financeiro/abrir-mes', [FinanceController::class, 'openMonth'])->middleware(['workspace:finance.view', 'workspace:finance.create', 'workspace:budget.manage'])->name('finance.open-month');
         foreach (FinanceSection::cases() as $section) {
             Route::get($section->path(), [FinanceController::class, 'index'])

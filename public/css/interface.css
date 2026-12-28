@@ -1418,6 +1418,11 @@ textarea:focus {
     gap: 12px;
     margin-bottom: 16px;
 }
+.actions .finance-export-form {
+    display: grid;
+    align-items: stretch;
+    gap: 20px;
+}
 .entry-search {
     flex: 1 1 240px;
     min-width: 0;

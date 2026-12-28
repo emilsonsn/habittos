@@ -61,9 +61,18 @@
             @endif
         </div>
     </section>
-    @can('members.manage', $workspace)
+    @if (\App\Services\TelegramClient::configured())
         <section class="settings-section">
             <div class="settings-description"><span class="settings-number">03</span>
+                <h2>Telegram</h2>
+                <p>Registre despesas e receitas por mensagem. A conexão é da sua conta.</p>
+            </div>
+            <livewire:telegram-connection :workspace-id="$workspace->id" />
+        </section>
+    @endif
+    @can('members.manage', $workspace)
+        <section class="settings-section">
+            <div class="settings-description"><span class="settings-number">{{ \App\Services\TelegramClient::configured() ? '04' : '03' }}</span>
                 <h2>Pessoas e acessos</h2>
                 <p>Escolha quem participa e o que cada pessoa pode fazer.</p>
             </div>
@@ -78,7 +87,7 @@
     @endcan
     @if ($workspace->owner_id === auth()->id())
         <section class="settings-section" x-data>
-            <div class="settings-description"><span class="settings-number">04</span>
+            <div class="settings-description"><span class="settings-number">{{ \App\Services\TelegramClient::configured() ? '05' : '04' }}</span>
                 <h2>Excluir ambiente</h2>
                 <p>Esta ação é definitiva. Faça isso somente se não precisar mais dos dados.</p>
             </div>
